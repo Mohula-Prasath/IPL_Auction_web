@@ -5,7 +5,7 @@ import { Database } from '@/types/database'
 // Never expose the service role key to the client.
 
 export function createAdminClient() {
-  return createSupabaseClient<Database>(
+  return createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     {

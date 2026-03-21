@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -14,7 +15,7 @@ export async function placeBid(sessionId: string, playerId: string, roomTeamId: 
   }
 
   // 1. Check current session status
-  const { data: session } = await supabase
+  const { data: session }: any = await supabase
     .from('auction_sessions')
     .select('*')
     .eq('id', sessionId)

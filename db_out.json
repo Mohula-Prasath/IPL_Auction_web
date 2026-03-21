@@ -1,0 +1,22 @@
+[
+  {
+    "id": "c6a94be7-7e67-4896-a111-54f785b16658",
+    "session_id": "3811982d-3603-470e-a337-841c0f4b973d",
+    "user_id": "8baae077-bbb9-4a03-ade3-45990514eb9d",
+    "team_name": "silver",
+    "total_budget": 10000,
+    "spent_budget": 275,
+    "points_total": 130,
+    "created_at": "2026-03-21T11:56:53.052153+00:00"
+  },
+  {
+    "id": "b8526993-080d-4f33-9bf8-37b93510cc1e",
+    "session_id": "3811982d-3603-470e-a337-841c0f4b973d",
+    "user_id": "6a5815eb-e218-4390-95aa-aefd3a0522f9",
+    "team_name": "gold",
+    "total_budget": 10000,
+    "spent_budget": 25,
+    "points_total": 80,
+    "created_at": "2026-03-21T11:56:43.077415+00:00"
+  }
+]

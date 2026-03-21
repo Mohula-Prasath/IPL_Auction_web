@@ -12,12 +12,14 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  // Fetch user profile for role
+  // Fetch user profile for role and joined rooms
   const { data: profile } = await supabase
     .from('users')
-    .select('role')
+    .select('role, room_teams(session_id)')
     .eq('id', user.id)
     .single() as any
+
+  const userJoinedRoomIds = profile?.room_teams?.map((rt: any) => rt.session_id) || []
 
   // Fetch all active auction rooms
   const { data: rooms } = await supabase
@@ -31,6 +33,7 @@ export default async function DashboardPage() {
         rooms={rooms || []} 
         isAdmin={profile?.role === 'admin'} 
         userId={user.id}
+        userJoinedRoomIds={userJoinedRoomIds}
       />
     </div>
   )

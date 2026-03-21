@@ -11,9 +11,11 @@ import { useRouter } from 'next/navigation'
 import { Gavel, Plus, Lock, ArrowRight, User, Trash2, AlertTriangle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
-export function RoomBrowser({ rooms, isAdmin, userId }: any) {
+export function RoomBrowser({ rooms, isAdmin, userId, userJoinedRoomIds = [] }: any) {
   const router = useRouter()
+  // ... existing state ...
   const [isCreating, setIsCreating] = useState(false)
+  const [showCreateDialog, setShowCreateDialog] = useState(false)
   const [newRoomName, setNewRoomName] = useState('')
   const [newRoomPass, setNewRoomPass] = useState('')
 
@@ -33,6 +35,7 @@ export function RoomBrowser({ rooms, isAdmin, userId }: any) {
       toast.success('Room created!')
       setNewRoomName('')
       setNewRoomPass('')
+      setShowCreateDialog(false)
     }
   }
 
@@ -45,6 +48,7 @@ export function RoomBrowser({ rooms, isAdmin, userId }: any) {
       toast.error(res.error)
     } else {
       toast.success('Joined successfully!')
+      setJoiningRoom(null)
       router.push(`/auction/${joiningRoom.id}`)
     }
   }
@@ -74,7 +78,7 @@ export function RoomBrowser({ rooms, isAdmin, userId }: any) {
         </div>
 
         {isAdmin && (
-          <Dialog>
+          <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
             <DialogTrigger render={
               <Button size="lg" className="shadow-[0_0_20px_rgba(244,196,48,0.3)]">
                 <Plus className="mr-2 h-5 w-5" /> Create Room
@@ -149,7 +153,8 @@ export function RoomBrowser({ rooms, isAdmin, userId }: any) {
                       className="flex-1 group/btn" 
                       variant={isCompleted ? "outline" : "default"}
                       onClick={() => {
-                        if (isAdmin) {
+                        const isJoined = userJoinedRoomIds.includes(room.id)
+                        if (isAdmin || isJoined || isCompleted) {
                           router.push(`/auction/${room.id}`)
                         } else {
                           setJoiningRoom(room)

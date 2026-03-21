@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 import AuctionClient from './auction-client'
 
@@ -11,6 +12,7 @@ interface PageProps {
 export default async function AuctionPage({ params }: PageProps) {
   const { roomId } = await params
   const supabase = await createClient()
+  const adminSupabase = createAdminClient()
 
   // 1. Get current user
   const { data: { user } } = await supabase.auth.getUser()
@@ -19,15 +21,18 @@ export default async function AuctionPage({ params }: PageProps) {
   // 2. Fetch all required data for this specific room
   const [profileRes, roomTeamsRes, sessionRes, recentSoldRes] = await Promise.all([
     supabase.from('users').select('*, room_teams(*)').eq('id', user.id).single(),
-    supabase.from('room_teams')
-      .select('id, team_name, total_budget, spent_budget')
+    adminSupabase
+      .from('room_teams')
+      .select('id, team_name, total_budget, spent_budget, points_total, user_id')
       .eq('session_id', roomId)
       .order('team_name'),
-    supabase.from('auction_sessions')
-      .select('*, room_players(*)')
+    adminSupabase
+      .from('auction_sessions')
+      .select('*')
       .eq('id', roomId)
       .single(),
-    supabase.from('room_players')
+    adminSupabase
+      .from('room_players')
       .select('player_name, sold_price, room_teams(team_name)')
       .eq('session_id', roomId)
       .eq('is_sold', true)

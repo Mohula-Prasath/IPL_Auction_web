@@ -1,3 +1,5 @@
+'use server'
+
 import { createClient } from '@/lib/supabase/server'
 
 export async function forceMigrate() {
@@ -6,26 +8,19 @@ export async function forceMigrate() {
   // 1. Check for columns
   const { error: nameErr } = await supabase.from('auction_sessions').select('name').limit(1)
   
-  if (nameErr && nameErr.message.includes('column "name" does not exist')) {
-    // Attempt to add it via a raw RPC if one exists, 
-    // or just inform the user we need to run the migration.
-    // In many local setups, we might have an 'exec_sql' RPC for dev.
-    const { error: migrationError } = await supabase.rpc('exec_sql', { 
-      sql_query: `
-        ALTER TABLE auction_sessions ADD COLUMN IF NOT EXISTS name TEXT;
-        ALTER TABLE auction_sessions ADD COLUMN IF NOT EXISTS password TEXT;
-        ALTER TABLE auction_sessions ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES users(id);
-      `
-    } as any)
-    
-    return {
-      status: 'attempted_fix',
-      migrationError: migrationError?.message
-    }
-  }
+  const { data: cols, error: colError } = await supabase.rpc('exec_sql', {
+    sql_query: "SELECT column_name FROM information_schema.columns WHERE table_name = 'room_players';"
+  } as any)
+  
+  const { data: triggers, error: queryError } = await supabase.rpc('exec_sql', {
+    sql_query: "SELECT trigger_name, event_manipulation, event_object_table FROM information_schema.triggers WHERE trigger_name = 'sync_points_to_rooms';"
+  } as any)
   
   return {
     status: 'ok',
-    hasName: !nameErr
+    hasName: !nameErr,
+    columns: cols,
+    hasPointTrigger: triggers && (triggers as any[]).length > 0,
+    queryError: queryError?.message || colError?.message
   }
 }
